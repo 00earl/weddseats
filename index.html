@@ -88,24 +88,24 @@ const SITE = /^https?:$/.test(location.protocol) && !/claude/.test(location.host
 const TABLES = {
   "VIP": ["Marlon Cabuslay","Elizabeth Cabuslay","Josafat Cabuslay","Florence Cabuslay","Rosita Cabuslay","Greece An Collad","Amado Simbulan","Joan Palaco","Samson Palacio","Judy Santiago","Jonathan Santiago","Jeffrel Mendoza","Jhurben Quizon","Crissa Molina","Jhaylsn Osorio","Florencia Molina","John Wilmer Molina","Wilmer Molina","Winina Nicole Asuncion","Rhyza Molina","Mikaela Tapalgo","Jewel Ricafort","Adrien Victoria Sallaya","Joyce Pacorsa","Gerald Quitazol","Jefte Aquino"],
   "1": ["Marlon Molina","Verlina Molina","Nixon Asuncion","Efren Molina","Dave Asuncion","Rhenier Molina","Marlon Molina Jr","Marvin Molina","Cresalle Molina"],
-  "2": ["Mario Mendoza","Juvy Quizon","Ruben Quizon","Bernadette Macabso","Mr and Mrs Joseph Aquino","Mr and Mrs Rodrigo Aquino","Mark Coroza"],
+  "2": ["Mr. Mario Mendoza","Mrs. Juvy Quizon","Mr. Ruben Quizon","Ms. Bernadette Macabeo","Mr. Joseph Aquino","Mrs. Jovelyn Aquino","Mr. Rodrigo Aquino","Mrs. Maricel Aquino","Mr. Mark Coroza"],
   "3": ["Mr and Mrs Rod Wigan","Mr and Mrs Jun Cadacio","Maria Vergara","Mr and Mrs Glenda Cabrera","Mr and Mrs Gerry Cabrera","Riza Cabico"],
-  "4": ["Jared Aquino","Eva Aquino","Jeanica Aquino","Mr and Mrs Danilo Cabusas","Jeffrey Cabusas","Mr and Mrs Jethro Alvarado"],
+  "4": ["Jared Aquino","Mrs. Evangeline Aquino","Ms. Jeaniva Aquino","Mr. Danilo Cabusas","Mrs. Delia Cabusas","Mr. Jeffrey Cabusas","Mr. Jetro Alvarado"],
   "5": ["Herbert Cabrera","Jenine Nolasco","Janete Osorio","Jimmy Osorio","Primitiva Cabrera","Petronilla Cabrera","Rosita Quicho","Velina Cabacungan"],
   "6": ["RHU"],
-  "7": ["Gerry Gines","Mr and Mrs Nestor Aquino","Mr and Mrs Nathan Manuel","Mr and Mrs Nathan Aquino","Kenneth Arquines"],
+  "7": ["Mr. Jerry Gines","Mr. Nestor Aquino","Mrs. Madelyn Aquino","Mr. Nathan Manuel","Mrs. Glenda Manuel","Kenneth Arquines"],
   "8": ["Mr and Mrs Mario Cabuslay","Michelle Cabuslay","Marino Cabuslay","Joren Cabuslay","Manilyn and husband + kids"],
-  "9": ["Rogelyn Ato","Charlie Ato","Kirsten Shane Ato","KC Ato","Charlene Ato","Mr and Mrs Charlie Cabiles","Avo Virginio"],
+  "9": ["Mrs. Rogelyn Ato","Mr. Charlie Ato","Ms. Kirsten Shane Ato","Mr. Kein Cyrus Ato","Ms. Charlene Gayle Ato","Mr. Charlie Cabiles","Mrs. Esther Cabiles","Mr. Avo Virginio"],
   "10": ["Mr and Mrs Remy Guerzon + 3 kids","Michael Cabuslay","Nalyn Cabuslay","Chaelyn Cabuslay"],
   "11": ["Carlo Caducio","Rica Caducio","Ronalyn Cabuslay and 4 kids"],
-  "12": ["Mr and Mrs Noel Pacorsa","Bradley Pacorsa","Gina Ismael","Mr and Mrs Ed Brazas","Mr and Mrs Romolo Gines","Princess Gines"],
-  "13": ["Yolanda Diaz","Jovy Galleso","Eunice Galleso","Irene Estacio","Hannah Estacio","Dominador Estacio","Agnes Cabigas","Jose Diamzon","Hermie Diamzon","Monina Arquinez","Levy Arquinez"],
-  "14": ["Capinpin family (5)","Sheng Gasmen","Haniel Gasmen","Mr and Mrs Rizaldy Molina"],
+  "12": ["Mr. Noel Pacorsa","Mrs. Josie Pacorsa","Mr. Bradley Pacorsa","Mrs. Gina Ismael","Mr. Edgar Brazas","Mrs. Flora Brazas","Mr. Romulo Gines","Mrs. Fe Gines","Princess Gines"],
+  "13": ["Mrs. Yolanda Diaz","Mrs. Jovy Galleso","Eunice Galleso","Irene Estacio","Hannah Estacio","Dominador Estacio","Ms. Agnes Cabigas","Mr. Jose Diamzon","Mrs. Hermie Diamzon","Mr. Levy Arquines","Mrs. Monina Arquines"],
+  "14": ["Mr. Enjie Capinpin","Mrs. Rina Capinpin","Carl Capinpin","Ms. Joyce Capinpin","Ms. Ynnah Capinpin","Mrs. Sheng Gasmen","Haniel Gasmen","Mr. Rizaldy Molina","Mrs. Janice Molina"],
   "15": ["Jerome Viloria","Daniel Ayson","Jefferson Andrion","Jervick Avecilla","Alvin Cabael","Mark Jerico Mina","Alexis Denise Nebres","Lian Lucendo","Mike Jewel Aquino"],
-  "16": ["Erlie Magallanes","Ashley Duque","Lemuel Duque","Bea Retuta","Mr and Mrs Leimar Cabsbs","Elsie Daproza","Willie Daproza","Janjan Sanidad"]
+  "16": ["Erlie Magallanes","Ashley Duque","Lemuel Duque","Bea Retuta","Mr. Leimar Cabebe","Mrs. Zyra Cabebe","Elsie Daproza","Willie Daproza","Janjan Sanidad"]
 };
 const GUESTS = Object.entries(TABLES).flatMap(([t, names]) => names.map(n => ({n, t})));
-const SKIP = new Set(["mr","mrs","and","kids","husband","family"]);
+const SKIP = new Set(["mr","mrs","ms","and","kids","husband","family"]);
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
