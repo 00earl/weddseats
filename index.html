@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding seat finder</title>
+<meta name="claude:search" content="A phone-friendly wedding seat finder that guests open by scanning a QR code. A guest types their name and sees their table number and everyone else seated at that table. Clean white styling with gold accents with an elegant serif title. A hidden host view makes a printable QR code card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--card:#ffffff;--ink:#3a3a3a;
+--soft:#8a8a8a;--line:#e6e2dc;--gold:#b8933f;
+--seat:#f4f1ec;--table:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:28px max(18px,env(safe-area-inset-left,0px)) 48px}
+h1{font:600 clamp(38px,9vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;margin:6px 0 4px;text-align:center}
+.date{text-align:center;color:var(--soft);margin:0 0 22px}
+.orn{display:block;margin:0 auto;width:120px;color:var(--gold)}
+label{display:block;font-weight:500;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:54px}
+input:focus{outline:none;border-color:var(--gold)}
+#list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#list button{width:100%;text-align:left;font:inherit;padding:12px 16px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+#list button span{color:var(--soft);flex:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{color:var(--soft);text-align:center;margin:14px 0}
+.card{background:var(--card);border-radius:22px;padding:22px 18px;margin-top:18px;border:1px solid var(--line);box-shadow:0 8px 24px -16px #0002}
+.hi{text-align:center;margin:0;color:var(--soft)}
+.who{text-align:center;margin:2px 0 0;font-size:19px;font-weight:500}
+.disc{width:min(240px,70%);margin:14px auto 4px}
+h2{font:600 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px;text-align:center}
+.mates{list-style:none;padding:0;margin:0}
+.mates li{padding:10px 4px;border-bottom:1px solid var(--line)}
+.mates li:last-child{border-bottom:0}
+.mates li.me{color:var(--gold);font-weight:500}
+.again{display:block;margin:22px auto 0;font:inherit;padding:12px 22px;min-height:48px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:28px}
+.host{display:none}
+body.qr .guest{display:none}body.qr .host{display:block}
+.qrcard{background:#fff;color:#3a3a3a;border-radius:22px;padding:28px 20px;text-align:center;margin-top:16px}
+.qrcard h2{color:#3a3a3a;font-size:34px}
+#qr{display:inline-block;padding:12px;background:#fff}
+#qr img,#qr canvas{display:block;width:240px;height:240px}
+.qrcard p{margin:10px 0 0}
+svg{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<main>
+<svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h44M74 12h44" stroke="currentColor" stroke-width="1.5"/><path d="M60 3c-5 4-9 6-14 9 5 3 9 5 14 9 5-4 9-6 14-9-5-3-9-5-14-9z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="12" r="2.5" fill="currentColor"/></svg>
+<h1>Find your seat</h1>
+<p class="date">Thank you for celebrating with us</p>
+
+<section class="guest">
+  <div id="find">
+    <label for="q">Your name</label>
+    <input id="q" type="search" placeholder="Type your first or last name" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <ul id="list"></ul>
+    <p class="msg" id="msg">Start typing your first or last name.</p>
+  </div>
+  <div id="res" hidden></div>
+  <p class="note">Can't find your name? Please ask our host at the door.</p>
+</section>
+
+<section class="host">
+  <label for="url">Link to this seat finder</label>
+  <input id="url" type="url" value="">
+  <div class="qrcard">
+    <h2>Find your seat</h2>
+    <div id="qr"></div>
+    <p>Scan with your phone camera,<br>then type your name.</p>
+  </div>
+  <p class="msg">Long-press or right-click the QR code to save it, then print it on your welcome sign or table cards.</p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+// On GitHub Pages (or any normal website) the QR uses this page's own address
+const SITE = /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)
+  ? location.href.split("#")[0]
+  : "https://claude.ai/artifact/8NsH4coaWX7sED2Ng7HYTL";
+// Table name: list of guests (one line per invitation)
+const TABLES = {
+  "VIP": ["Marlon Cabuslay","Elizabeth Cabuslay","Josafat Cabuslay","Florence Cabuslay","Rosita Cabuslay","Greece An Collad","Amado Simbulan","Joan Palaco","Samson Palacio","Judy Santiago","Jonathan Santiago","Jeffrel Mendoza","Jhurben Quizon","Crissa Molina","Jhaylsn Osorio","Florencia Molina","John Wilmer Molina","Wilmer Molina","Winina Nicole Asuncion","Rhyza Molina","Mikaela Tapalgo","Jewel Ricafort","Adrien Victoria Sallaya","Joyce Pacorsa","Gerald Quitazol","Jefte Aquino"],
+  "1": ["Marlon Molina","Verlina Molina","Nixon Asuncion","Efren Molina","Dave Asuncion","Rhenier Molina","Marlon Molina Jr","Marvin Molina","Cresalle Molina"],
+  "2": ["Mario Mendoza","Juvy Quizon","Ruben Quizon","Bernadette Macabso","Mr and Mrs Joseph Aquino","Mr and Mrs Rodrigo Aquino","Mark Coroza"],
+  "3": ["Mr and Mrs Rod Wigan","Mr and Mrs Jun Cadacio","Maria Vergara","Mr and Mrs Glenda Cabrera","Mr and Mrs Gerry Cabrera","Riza Cabico"],
+  "4": ["Jared Aquino","Eva Aquino","Jeanica Aquino","Mr and Mrs Danilo Cabusas","Jeffrey Cabusas","Mr and Mrs Jethro Alvarado"],
+  "5": ["Herbert Cabrera","Jenine Nolasco","Janete Osorio","Jimmy Osorio","Primitiva Cabrera","Petronilla Cabrera","Rosita Quicho","Velina Cabacungan"],
+  "6": ["RHU"],
+  "7": ["Gerry Gines","Mr and Mrs Nestor Aquino","Mr and Mrs Nathan Manuel","Mr and Mrs Nathan Aquino","Kenneth Arquines"],
+  "8": ["Mr and Mrs Mario Cabuslay","Michelle Cabuslay","Marino Cabuslay","Joren Cabuslay","Manilyn and husband + kids"],
+  "9": ["Rogelyn Ato","Charlie Ato","Kirsten Shane Ato","KC Ato","Charlene Ato","Mr and Mrs Charlie Cabiles","Avo Virginio"],
+  "10": ["Mr and Mrs Remy Guerzon + 3 kids","Michael Cabuslay","Nalyn Cabuslay","Chaelyn Cabuslay"],
+  "11": ["Carlo Caducio","Rica Caducio","Ronalyn Cabuslay and 4 kids"],
+  "12": ["Mr and Mrs Noel Pacorsa","Bradley Pacorsa","Gina Ismael","Mr and Mrs Ed Brazas","Mr and Mrs Romolo Gines","Princess Gines"],
+  "13": ["Yolanda Diaz","Jovy Galleso","Eunice Galleso","Irene Estacio","Hannah Estacio","Dominador Estacio","Agnes Cabigas","Jose Diamzon","Hermie Diamzon","Monina Arquinez","Levy Arquinez"],
+  "14": ["Capinpin family (5)","Sheng Gasmen","Haniel Gasmen","Mr and Mrs Rizaldy Molina"],
+  "15": ["Jerome Viloria","Daniel Ayson","Jefferson Andrion","Jervick Avecilla","Alvin Cabael","Mark Jerico Mina","Alexis Denise Nebres","Lian Lucendo","Mike Jewel Aquino"],
+  "16": ["Erlie Magallanes","Ashley Duque","Lemuel Duque","Bea Retuta","Mr and Mrs Leimar Cabsbs","Elsie Daproza","Willie Daproza","Janjan Sanidad"]
+};
+const GUESTS = Object.entries(TABLES).flatMap(([t, names]) => names.map(n => ({n, t})));
+const SKIP = new Set(["mr","mrs","and","kids","husband","family"]);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ");
+const tname = t => t === "VIP" ? "VIP table" : "Table " + t;
+
+function matches(q){
+  const parts = norm(q).split(/\s+/).filter(p => p && !SKIP.has(p));
+  if (!parts.length) return [];
+  return GUESTS.filter(g => { const w = norm(g.n).split(/\s+/); return parts.every(p => w.some(x => x.startsWith(p))); });
+}
+
+function renderList(){
+  const q = $("q").value, m = matches(q);
+  $("list").innerHTML = m.slice(0,10).map(g => `<li><button data-i="${GUESTS.indexOf(g)}">${esc(g.n)}<span>${esc(tname(g.t))}</span></button></li>`).join("");
+  $("msg").textContent = !q.trim() ? "Start typing your first or last name." : m.length ? "" : "No match yet. Try just your first or last name.";
+}
+
+function disc(t){
+  const n = Math.max(6, Math.min(12, TABLES[t].length));
+  let s = `<svg class="disc" viewBox="0 0 240 240" role="img" aria-label="${esc(tname(t))}">`;
+  for (let i = 0; i < n; i++){
+    const a = (i*360/n - 90) * Math.PI/180;
+    s += `<circle cx="${120+96*Math.cos(a)}" cy="${120+96*Math.sin(a)}" r="15" fill="var(--seat)" stroke="var(--line)" stroke-width="2"/>`;
+  }
+  s += `<circle cx="120" cy="120" r="70" fill="var(--table)" stroke="var(--gold)" stroke-width="3"/>`;
+  s += `<text x="120" y="${t==="VIP"?112:106}" text-anchor="middle" font-size="15" fill="var(--soft)" font-family="Jost,sans-serif">${t==="VIP"?"":"Table"}</text>`;
+  s += `<text x="120" y="${t==="VIP"?136:150}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="${t==="VIP"?44:60}" fill="var(--ink)">${esc(t)}</text>`;
+  return s + "</svg>";
+}
+
+function show(i){
+  const g = GUESTS[i];
+  $("res").innerHTML = `
+    <div class="card">
+      <p class="hi">Welcome,</p>
+      <p class="who">${esc(g.n)}</p>
+      ${disc(g.t)}
+      <p class="hi">You're seated at the <b style="color:var(--gold)">${esc(tname(g.t))}</b></p>
+    </div>
+    <div class="card"><h2>At your table</h2><ul class="mates">${TABLES[g.t].map(n => `<li class="${n===g.n?"me":""}">${esc(n)}</li>`).join("")}</ul></div>
+    <button class="again" id="again">Look up someone else</button>`;
+  $("find").hidden = true; $("res").hidden = false;
+  $("again").onclick = () => { $("res").hidden = true; $("find").hidden = false; $("q").value = ""; renderList(); $("q").focus(); window.scrollTo(0,0); };
+  window.scrollTo(0,0);
+}
+
+$("q").addEventListener("input", renderList);
+$("q").addEventListener("keydown", e => { if (e.key === "Enter"){ const m = matches($("q").value); if (m.length === 1) show(GUESTS.indexOf(m[0])); }});
+$("list").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); });
+
+function drawQr(){
+  const el = $("qr"); el.innerHTML = "";
+  const v = $("url").value.trim();
+  if (!v || !window.QRCode){ el.textContent = window.QRCode ? "Paste the link above" : "QR library did not load"; return; }
+  new QRCode(el, {text:v, width:480, height:480, colorDark:"#3a3a3a", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.M});
+}
+function route(){
+  const qr = location.hash === "#qr";
+  document.body.classList.toggle("qr", qr);
+  if (qr) drawQr();
+}
+$("url").value = SITE;
+$("url").addEventListener("input", drawQr);
+window.addEventListener("hashchange", route);
+route(); renderList();
+}
+</script>
+</body>
+</html>
